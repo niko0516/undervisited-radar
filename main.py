@@ -1,25 +1,7 @@
-from glob import *
-from json import *
-from math import *
-from statistics import *
-def clean(a):
- return all(y<4*(x or 1) for x,y in zip(a,a[1:]))
-def fit(a):
- return linear_regression(range(1-len(a),1),[log(x or 1) for x in a])
-for p in glob('/input/*.in'):
- g=[list(x.values()) for x in load(open(p))['games']]
- m=mean([fit(x[-1][-x[-2]:])[0] for x in g if x[-2]>45 and clean(x[-1])] or [0])
- k=2*(m>-.02)+4*(m>-.004)+4*(m>.012)
- r=[]
- for x in g:
-  i,*_,v,f,t,n,d=x
-  a=d[-n:]
-  q=f*t/(v or 1)+.01
-  if v<25000 and clean(a):
-   if n<6:
-    z=5.2-.4*log(q)-.15*log(mean(a) or 1)-.3*(n<2)
-   else:
-    s,c=fit(a)
-    z=log(1e5-v)-c-17*(s-m)/(1+300/len(a)**3)/(1+.42/q)
-   r.append((z,i))
- dump([i for z,i in sorted(r)[:k]],open('/output'+p[6:-2]+'out','w'))
+from statistics import*
+from math import*
+from glob import*
+from json import*
+b, = glob('/input/*')
+d=mean([linear_regression(range(1-len(rows[-b:]),1),[log(row or 1) for row in rows[-b:]])[0] for row,*values,n,w,r,b,rows in map(dict.values,load(open(b))['games']) if all(rows[start]<4*(rows[start-1] or 1) for start in range(1-len(rows[-b:]),0)) if b>45] or [0])
+dump([numbers for number, numbers in sorted((log(1e5- n)-linear_regression(range(1-len(rows[-b:]),1),[log(row or 1) for row in rows[-b:]])[1]+17*(d-linear_regression(range(1-len(rows[-b:]),1),[log(row or 1) for row in rows[-b:]])[0])/(1+300/len(rows[-b:])** 3)/(1+.42/(r*w/(n or 1)+.01)) if b>5 else 5.2-.4*log(r*w/(n or 1)+.01)-.15*log(mean(rows[-b:]) or 1)-.3*(b< 2),row) for row,*values,n,w,r,b,rows in map(dict.values,load(open(b))['games']) if all(rows[start]<4*(rows[start-1] or 1) for start in range(1-len(rows[-b:]),0)) if n < 25000)][: 2*(d>-.02)+4*(d>.012)+4*(d>-.004)],open('/out'+b[3:-2]+'out','w'))
